@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Quiz Game</title>
+<style>
+    body { font-family: Arial; margin: 40px; }
+    .hidden { display: none; }
+    .btn { padding: 10px 20px; margin: 8px; background: #007bff; color: white; border: none; cursor: pointer; border-radius: 5px; }
+    .btn:hover { background: #0056b3; }
+</style>
+</head>
+<body>
+
+<h2>Student Quiz Game</h2>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+    <label>Enter your name:</label><br>
+    <input id="studentName" type="text" /><br><br>
+    <button class="btn" onclick="startGame()">Start</button>
+</div>
+
+<!-- Section Screen -->
+<div id="sectionScreen" class="hidden">
+    <h3>Welcome, <span id="playerName"></span>!</h3>
+    <h4>Select a section:</h4>
+
+    <button class="btn" onclick="loadSection(0)">CA Foundation</button>
+    <button class="btn" onclick="loadSection(1)">Commerce Background</button>
+    <button class="btn" onclick="loadSection(2)">Corporate Knowledge</button>
+    <button class="btn" onclick="loadSection(3)">Other Courses</button>
+</div>
+
+<!-- Quiz Screen -->
+<div id="quizScreen" class="hidden">
+    <h3 id="questionText"></h3>
+    <div id="options"></div>
+</div>
+
+<!-- Score Screen -->
+<div id="scoreScreen" class="hidden">
+    <h2>Quiz Completed!</h2>
+    <p>Player: <span id="finalName"></span></p>
+    <p>Section: <span id="finalSection"></span></p>
+    <p>Your Score: <span id="score"></span> / 10</p>
+    <button class="btn" onclick="goHome()">Play Another Section</button>
+</div>
+
+<script>
+let player = "";
+let currentSection = 0;
+let currentQuestion = 0;
+let score = 0;
+
+const sections = [
+    { name: "CA Foundation", 
+      questions: [
+        {q:"What does GAAP stand for?", options:["General Accepted Accounting Principles","Government Accounting And Policies","Gross Annual Accounting Plan","None"], answer:0},
+        {q:"Which statement shows profit?", options:["Balance Sheet","Income Statement","Cash Flow","Trial Balance"], answer:1},
+        // Add total 10 questions...
+    ]},
+    { name: "Commerce Background",
+      questions: [
+        {q:"Demand increases when price…", options:["Increases","Remains Same","Decreases","None"], answer:2},
+        // Add total 10...
+    ]},
+    { name: "Corporate Knowledge",
+      questions: [
+        {q:"CEO stands for?", options:["Chief Energy Officer","Chief Executive Officer","Company Executive Officer","None"], answer:1},
+        // Add total 10...
+    ]},
+    { name: "Other Courses",
+      questions: [
+        {q:"Which course is related to data?", options:["Tally","Excel","Data Science","Law"], answer:2},
+        // Add total 10...
+    ]}
+];
+
+function startGame(){
+    player = document.getElementById("studentName").value;
+    if(player === "") { alert("Enter your name"); return; }
+
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("sectionScreen").classList.remove("hidden");
+    document.getElementById("playerName").innerText = player;
+}
+
+function loadSection(sec){
+    currentSection = sec;
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("sectionScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+
+    loadQuestion();
+}
+
+function loadQuestion(){
+    let qObj = sections[currentSection].questions[currentQuestion];
+    document.getElementById("questionText").innerText = qObj.q;
+
+    let html = "";
+    qObj.options.forEach((opt, i)=>{
+        html += `<button class='btn' onclick='checkAnswer(${i})'>${opt}</button><br>`;
+    });
+
+    document.getElementById("options").innerHTML = html;
+}
+
+function checkAnswer(i){
+    let correct = sections[currentSection].questions[currentQuestion].answer;
+    if(i === correct) score++;
+
+    currentQuestion++;
+
+    if(currentQuestion < 10){
+        loadQuestion();
+    } else {
+        endGame();
+    }
+}
+
+function endGame(){
+    document.getElementById("quizScreen").classList.add("hidden");
+    document.getElementById("scoreScreen").classList.remove("hidden");
+
+    document.getElementById("finalName").innerText = player;
+    document.getElementById("finalSection").innerText = sections[currentSection].name;
+    document.getElementById("score").innerText = score;
+}
+
+function goHome(){
+    document.getElementById("scoreScreen").classList.add("hidden");
+    document.getElementById("sectionScreen").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
